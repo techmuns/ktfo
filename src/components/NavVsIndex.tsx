@@ -8,7 +8,7 @@ import { AbsentSection, AbsentCell } from "@/components/Absent";
 import { useViewParam } from "@/components/ViewToggle";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { wholeFamilyOnly } from "@/lib/memberScope";
-import { BOOK_NAV_COVERAGE } from "@/data/glowData";
+import { BOOK_NAV_COVERAGE } from "@/data/book";
 import { accountIndex } from "@/lib/accounts";
 import { ownerDisplayName } from "@/lib/owners";
 import {

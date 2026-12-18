@@ -1,3 +1,4 @@
+import { auditBase } from "@/lib/readModel";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronRight, Wallet, Coins, TrendingUp, Layers, Percent } from "lucide-react";
@@ -21,7 +22,7 @@ import { loadTransactions, type Txn } from "@/lib/ledger";
 import { rollup, acctKey, realisedAbsence, realisedCoverageNote, STAGGERED_MIN } from "@/lib/txnRollup";
 import { capitalRollup, capitalMovesWithCalls, capitalReturn } from "@/lib/tranches";
 import { fifoTotals, fifoBasisNote } from "@/lib/fifo";
-import { BOOK_CAPITAL_MOVES, BOOK_POSITION_TRANCHES, BOOK_COMMITMENTS, BOOK_CAPITAL_FROM_INCEPTION, BOOK_ACCOUNTS, BOOK_REVIEW_FLOWS } from "@/data/glowData";
+import { BOOK_CAPITAL_MOVES, BOOK_POSITION_TRANCHES, BOOK_COMMITMENTS, BOOK_CAPITAL_FROM_INCEPTION, BOOK_ACCOUNTS, BOOK_REVIEW_FLOWS } from "@/data/book";
 /** How many accounts publish a dated capital record — COUNTED, never typed (it read "Eleven" for a book carrying more). */
 const DATED_ACCOUNTS = new Set(BOOK_CAPITAL_MOVES.map((m) => m.accountId)).size;
 import { fmtCurrency, fmtNum, fmtPct, fmtDate, changeColor } from "@/lib/format";
@@ -130,7 +131,7 @@ function useHoldingsSource(account: Account | undefined): HoldingsSource {
   const [rows, setRows] = useState<ManifestRow[] | null | undefined>(undefined);
   useEffect(() => {
     let alive = true;
-    fetch(`${import.meta.env.BASE_URL}audit/manifest.json`, { cache: "no-store" })
+    fetch(`${auditBase}/manifest.json`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((m: ManifestRow[]) => { if (alive) setRows(Array.isArray(m) ? m : null); })
       .catch(() => { if (alive) setRows(null); });
@@ -153,7 +154,7 @@ function useHoldingsSource(account: Account | undefined): HoldingsSource {
     if (!docKey) { setDoc(undefined); return; }
     let alive = true;
     setDoc(undefined);
-    fetch(`${import.meta.env.BASE_URL}audit/${docKey}/document.json`, { cache: "no-store" })
+    fetch(`${auditBase}/${docKey}/document.json`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d: { totals?: { totalMarketValue?: number | null } | null;
                   derivedPortfolioTotal?: number | null;

@@ -1,3 +1,4 @@
+// KAPIL_TRUST_DEMO_SNAPSHOT
 // GENERATED — do not edit by hand. Rebuild with `npm run build-book`.
 //
 // Source: the audit archive under public/audit/, itself generated from the

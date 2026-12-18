@@ -5,13 +5,16 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 const root = process.cwd();
-const compiled = await build({ stdin: { contents: 'export * from "./src/lib/ledgerModel"; export { buildConsolidatedSheet } from "./src/lib/consolidatedSheet"; export { BOOK_POSITIONS, BOOK_POLYCAB } from "./src/data/glowData";', resolveDir: root }, bundle: true, write: false, format: 'esm', platform: 'node', alias: { '@': path.join(root, 'src') }, logLevel: 'error' });
-const model = await import(`data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].text).toString('base64')}`);
 const read = async (p) => JSON.parse(await fs.readFile(path.join(root, 'public', p), 'utf8'));
 const manifest = await read('audit/manifest.json');
-const docs = await Promise.all(manifest.map(d => read(`audit/${d.docKey}/document.json`)));
+const demo = process.env.KTFO_DEMO !== '0' && Array.isArray(manifest) && manifest.length === 0
+  && (await fs.readFile('src/data/glowData.ts', 'utf8')).startsWith('// KAPIL_TRUST_DEMO_SNAPSHOT');
+await fs.writeFile('src/data/demoMode.json', JSON.stringify({ demo }) + '\n');
+const compiled = await build({ stdin: { contents: 'export * from "./src/lib/ledgerModel"; export { buildConsolidatedSheet } from "./src/lib/consolidatedSheet"; export { BOOK_POSITIONS, BOOK_POLYCAB } from "./src/data/book"; export * from "./scripts/lib/demoArchive";', resolveDir: root }, bundle: true, write: false, format: 'esm', platform: 'node', alias: { '@': path.join(root, 'src') }, logLevel: 'error' });
+const model = await import(`data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].text).toString('base64')}`);
 const outputs = new Map();
 const put = (name, value) => outputs.set(name, JSON.stringify(value));
+const docs = demo ? model.demoArchive(put) : await Promise.all(manifest.map(d => read(`audit/${d.docKey}/document.json`)));
 put('ledger/transactions.json', model.deriveTransactions(docs));
 put('ledger/lots.json', model.deriveRealisedLots(docs));
 put('ledger/income.json', model.deriveIncome(docs));
@@ -36,7 +39,7 @@ for (const key of stockKeys) {
 put('fund-disclosures.json', model.deriveFundDisclosures(docs, new Set(model.BOOK_POLYCAB.map(p => p.securityKey))));
 const index = await read('lookthrough/index.json');
 const portfolios = Object.fromEntries(await Promise.all([...new Set(Object.values(index.schemes || {}).map(s => s.schemecode))].sort().map(async code => [code, await read(`lookthrough/${code}.json`)])));
-put('lookthrough.json', { index, portfolios });
+put('lookthrough.json', demo && !Object.keys(index.schemes || {}).length ? model.demoLookthrough(put) : { index, portfolios });
 const hash = createHash('sha256');
 for (const [name, body] of outputs) hash.update(name).update('\0').update(body).update('\0');
 const revision = hash.digest('hex').slice(0, 20);
@@ -49,5 +52,5 @@ for (const [name, body] of outputs) {
 }
 // Keys absent from this complete archive have a valid empty ledger, including
 // companies held only through funds. A missing file for a listed key is an outage.
-await fs.writeFile(path.join(root, 'src/data/readModels.json'), JSON.stringify({ revision, stockKeys, emptyLedger: model.deriveStockLedger(docs, '') }) + '\n');
+await fs.writeFile(path.join(root, 'src/data/readModels.json'), JSON.stringify({ revision, demo, demoFunds: outputs.has("lookthrough/index.json"), stockKeys, emptyLedger: model.deriveStockLedger(docs, '') }) + '\n');
 console.log(`Prepared ${docs.length} statements into ${outputs.size} views (${revision}); ledger views ${[...outputs].filter(([n])=>/^ledger\/[^/]+\.json$/.test(n)).map(([n,b])=>`${n}: ${Buffer.byteLength(b)} B`).join(', ')}`);

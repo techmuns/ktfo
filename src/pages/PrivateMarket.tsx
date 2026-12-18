@@ -1,6 +1,9 @@
+import { DEMO, INVESTMENTS } from "@/data/book";
+import { pooledIrr } from "@/data/demoBook";
+import { PrivateInvestments } from "@/components/PrivateInvestments";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
-import { Handshake, Landmark, Wallet, TrendingUp, Fuel, Coins, Banknote, HelpCircle, CalendarClock, Layers, Users, ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Percent, Handshake, Landmark, Wallet, TrendingUp, Fuel, Coins, Banknote, HelpCircle, CalendarClock, Layers, Users, ArrowUpRight } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/components/Card";
 import { SelectableTiles, type TileMetric } from "@/components/SelectableTiles";
@@ -391,6 +394,15 @@ const rangeStart = (a: string, b: string) =>
   a.slice(0, 4) === b.slice(0, 4) ? fmtDate(a).replace(/\s\d{4}$/, "") : fmtDate(a);
 
 export function PrivateMarket() {
+  const [params, setParams] = useSearchParams();
+  const capitalView = params.get("capital") === "1";
+  const switchView = () => {
+    const next = new URLSearchParams(params);
+    next.delete("view");
+    if (capitalView) next.delete("capital");
+    else { next.set("capital", "1"); next.set("show", "both"); }
+    setParams(next);
+  };
   /**
    * TWO BASES, EACH WHERE IT BELONGS (B-01). The ROWS are statement marks — a
    * reader checks them against each fund's own capital account (§6), and no
@@ -1988,9 +2000,25 @@ export function PrivateMarket() {
     </div>
   );
 
+  const investments = INVESTMENTS.filter(r => !memberScope.accountIds || memberScope.accountIds.has(r.position.accountId));
+  const demoTable = DEMO && !capitalView && investments.length > 0;
+  if (DEMO) {
+    const irr = pooledIrr(investments);
+    const marked = investments.filter(r => !r.position.valuedAtCost).length;
+    tileMetrics.push({
+      id: "irr", label: "IRR", icon: <Percent className="h-4 w-4" />,
+      value: <span className={changeColor(irr)}>{fmtPct(irr, { decimals: 1, sign: true })}</span>,
+      sub: marked + " of " + investments.length + " folios valued",
+      detail: "Annualised XIRR across dated purchases, capital calls, gross distributions and each closing valuation. Holdings carried at cost are excluded.",
+    });
+  }
+
   return (
     <div>
-      <PageHeader eyebrow="Daily" title="Private Market" />
+      <PageHeader eyebrow="Daily" title="Private Market"
+        right={DEMO && investments.length > 0 && <button className="btn-ghost px-3 py-1.5 text-xs" onClick={switchView}>
+          {capitalView ? "Back to investments" : "Capital accounts & calls"} <ArrowUpRight size={14} />
+        </button>} />
 
       {/* THE "MARKS SPAN" LINE IS GONE, at the family's request (*"its obvious
           from the table what it is"*). Every row's As of cell carries its own
@@ -1998,14 +2026,14 @@ export function PrivateMarket() {
           mark on this page — and `check:pages` holds the newest of them to the
           book's own newest private mark. */}
 
-      <SelectableTiles page="private-market" storageKey={PM_TILES_KEY} defaults={PM_DEFAULT_TILES} metrics={tileMetrics} />
+      <SelectableTiles page="private-market" storageKey={PM_TILES_KEY} defaults={demoTable ? ["pnl", "value", "cost", "irr"] : PM_DEFAULT_TILES} metrics={tileMetrics} compactAdd={demoTable} />
 
       {/* ── THE ONE TABLE ────────────────────────────────────────────────────
           Three tabs of one card. The first two are the same folios grouped two
           ways, in the same columns; the third is the dated record. See the note
           at the top of this file for what each section holds and why the
           missing-data one starts closed. */}
-      <Card className="mt-5" pad={false} title={active.cardTitle}
+      {demoTable ? <PrivateInvestments investments={investments} /> : <Card className="mt-5" pad={false} title={active.cardTitle}
         right={
           <div className="flex flex-wrap items-center justify-end gap-2">
             {tabs}
@@ -2185,7 +2213,7 @@ export function PrivateMarket() {
             working is the hover on the capital totals it explains (see
             `capTitles`), and the capital accounts of public-market funds are
             named in the Committed total's hover. */}
-      </Card>
+      </Card>}
     </div>
   );
 }

@@ -22,10 +22,10 @@ import { BasisPill } from "@/components/BasisPill";
 import { AbsentSection, AbsentCell, absentTile, DASH } from "@/components/Absent";
 import { NavVsIndex } from "@/components/NavVsIndex";
 import { bookReturnOnCost, costedSetLabel } from "@/lib/drilldown";
-import { BOOK_ACCOUNT_BRIDGES } from "@/data/glowData";
+import { BOOK_ACCOUNT_BRIDGES } from "@/data/book";
 import type { Account, AccountBridge } from "@/lib/types";
 import { measuredAccountsReturn, accountHasOpeningValue, accountReturnInputs } from "@/lib/returns";
-import { BOOK_CAPITAL_MOVES, BOOK_COMMITMENTS, BOOK_ACCOUNTS, BOOK_UNDATED_CAPITAL, BOOK_REVIEW_FLOWS } from "@/data/glowData";
+import { BOOK_CAPITAL_MOVES, BOOK_COMMITMENTS, BOOK_ACCOUNTS, BOOK_UNDATED_CAPITAL, BOOK_REVIEW_FLOWS } from "@/data/book";
 import { capitalMovesWithCalls } from "@/lib/tranches";
 
 // NAV & Performance — built from what these statements actually carry.

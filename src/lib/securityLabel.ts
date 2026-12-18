@@ -54,7 +54,7 @@
  * `docs/BOOK-REPORT.md` names. This changes what a row is CALLED, never which
  * row a position is in.
  */
-import { BOOK_POSITIONS, BOOK_UNVALUED_HOLDINGS } from "@/data/glowData";
+import { BOOK_POSITIONS, BOOK_UNVALUED_HOLDINGS } from "@/data/book";
 import { holdingLabel } from "./schemeLabel";
 import { displayDepositoryName, displaySecurity } from "./format";
 

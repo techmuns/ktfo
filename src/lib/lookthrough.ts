@@ -1,3 +1,4 @@
+import manifest from "../data/readModels.json";
 // MUTUAL FUND DATA — NAV, its daily change, returns and what the scheme holds —
 // read at runtime from the committed store `npm run build-lookthrough` writes
 // out of a READ-ONLY checkout of the family's own `techmuns/amfibeas` repo.
@@ -201,7 +202,7 @@ export type LookthroughState =
   | { status: "none"; reason: string | null; unseen: boolean }
   | { status: "ok"; match: SchemeMatch; portfolio: FundPortfolio };
 
-const base = () => `${import.meta.env.BASE_URL}lookthrough`;
+const base = () => manifest.demoFunds ? `${import.meta.env.BASE_URL}views/${manifest.revision}/lookthrough` : `${import.meta.env.BASE_URL}lookthrough`;
 
 let indexOnce: Promise<Index | null> | null = null;
 const loadIndex = (): Promise<Index | null> => {

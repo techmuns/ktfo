@@ -21,3 +21,5 @@ export function readModel<T>(path: string): Promise<T | null> {
   }
   return pending as Promise<T | null>;
 }
+
+export const auditBase = manifest.demo ? readModelBase + "/audit" : (import.meta.env?.BASE_URL ?? "/") + "audit";

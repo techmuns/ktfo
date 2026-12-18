@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Search, CornerDownLeft, Clock } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { buildSearchIndex, fencedIdentityOf, searchEntries, type SearchEntry, type SearchHit } from "@/lib/searchIndex";
-import { BOOK_CAPITAL_MOVES, BOOK_POLYCAB, BOOK_UNVALUED_HOLDINGS } from "@/data/glowData";
+import { BOOK_CAPITAL_MOVES, BOOK_POLYCAB, BOOK_UNVALUED_HOLDINGS } from "@/data/book";
 import { AbsentFromBook } from "@/components/Absent";
 import { inScopeAccount } from "@/lib/memberScope";
 

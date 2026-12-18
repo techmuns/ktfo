@@ -15,7 +15,7 @@ import type { Portfolio } from "@/lib/types";
 import {
   BOOK_ACCOUNTS, BOOK_OWNERS, BOOK_POSITIONS, BOOK_SUMMARY, BOOK_NAV_HISTORY, BOOK_CAPITAL_GAINS,
   BOOK_ACCOUNT_CASH_FLOWS, BOOK_ENTITY_CASH_FLOWS, BOOK_COMMITMENTS,
-} from "@/data/glowData";
+} from "@/data/book";
 import {
   accountIdsFor, inScopeAccount, inScopeOwner, labelInScope, memberOptions, parseMembersParam,
   scopeIncomeData, scopeLabel, scopeLotData, scopePortfolio, scopeTxnData, serializeMembers, wholeFamilyOnly,

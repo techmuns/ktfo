@@ -1,3 +1,4 @@
+import { demoActions } from "@/data/demoMarkets";
 // Portfolio state hub. Loads the ingested book as the default portfolio so the
 // dashboard is live on open. Display-currency toggle converts all aggregates
 // from the INR base at the display layer.
@@ -11,7 +12,7 @@ import type { Portfolio, Position } from "@/lib/types";
 import { dedupedPositions, publicPrivateSplit, holdingBucket, DIRECT_EQUITY_BUCKET } from "@/lib/analytics";
 import { accountIndex, engagementOf } from "@/lib/accounts";
 import { SUPPORTED_DISPLAY_CURRENCIES, type DisplayCurrency, DEFAULT_INR_PER_USD, fetchInrPerUsd } from "@/lib/fx";
-import { fetchQuotes, symbolsFor, quoteSymbolsFor, quoteSymbolFor, holdingQuoteSymbolFor, applyQuotes, pendingAmong, quoteFeedNames, mockQuoteFeed, lastQuoteFailure, type QuoteFeed } from "@/lib/quotes";
+import { fetchQuotes, symbolsFor, quoteSymbolsFor, quoteSymbolFor, holdingQuoteSymbolFor, applyQuotes, pendingAmong, quoteFeedNames, mockQuoteFeed, type QuoteFeed } from "@/lib/quotes";
 import { applyFundNavs, depositoryFundHoldings, partialValuationNotes, unpricedStatementUnits, withPartialValuation } from "@/lib/fundNavs";
 import { depositoryShareHoldings, depositoryShareIsins, depositoryShareSymbols, shareCandidates } from "@/lib/depositoryShares";
 import { applyCorporateActionQuotes, fetchCorporateActions, liveWithheldReason, savedCorporateActions, type ActionFeed, type ActionReturn } from "@/lib/corporateActions";
@@ -25,11 +26,11 @@ import {
   type MemberOption,
 } from "@/lib/memberScope";
 import {
-  BOOK_SUMMARY, BOOK_ACCOUNTS, BOOK_OWNERS, BOOK_POSITIONS, BOOK_NAV_HISTORY, BOOK_CAPITAL_GAINS,
+  DEMO, DEMO_ENTITY_HISTORY, BOOK_ACCOUNT_NAV_HISTORY, BOOK_SUMMARY, BOOK_ACCOUNTS, BOOK_OWNERS, BOOK_POSITIONS, BOOK_NAV_HISTORY, BOOK_CAPITAL_GAINS,
   BOOK_ACCOUNT_CASH_FLOWS, BOOK_ACCOUNT_RETURN_RECORDS, BOOK_ENTITY_CASH_FLOWS,
   BOOK_PE_FUNDS, BOOK_PREIPO_FUNDS, BOOK_UNLISTED_COMPANIES, BOOK_DEBT_FUNDS, BOOK_CLOSED_FUNDS, BOOK_STARTUPS,
   BOOK_COMMITMENTS, BOOK_SHARE_MOVEMENTS, BOOK_UNVALUED_HOLDINGS,
-} from "@/data/glowData";
+} from "@/data/book";
 
 /**
  * THE FUNDS THAT NO HOLDING STATEMENT REPORTS — computed once, because every
@@ -112,6 +113,8 @@ function defaultPortfolio(): Portfolio {
     accountReturnRecords: BOOK_ACCOUNT_RETURN_RECORDS,
     // Keyed by owner — what the per-entity XIRR reads.
     entityCashFlows: BOOK_ENTITY_CASH_FLOWS,
+    entityNavHistory: DEMO_ENTITY_HISTORY,
+    demoNavByAccount: DEMO ? BOOK_ACCOUNT_NAV_HISTORY : undefined,
     // Undrawn capital the family owes a fund on demand. NOT a holding — the
     // fund's value is already a position — and not part of `privateMarkets`,
     // which describes investments made.
@@ -379,6 +382,11 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const [corporateActions, setCorporateActions] = useState<ActionFeed | null>(null);
   const [corporateActionsStatus, setCorporateActionsStatus] = useState<Ctx["corporateActionsStatus"]>("loading");
   useEffect(() => {
+    if (DEMO) {
+      setCorporateActions(demoActions(BOOK_POSITIONS, quoteSymbolFor));
+      setCorporateActionsStatus("current");
+      return;
+    }
     const controller = new AbortController();
     let timer: number;
     let held: ActionFeed | null = null;
@@ -457,7 +465,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
    * held: the figures on screen are real and dated, and the top bar is telling
    * the truth when it says prices are still being fetched.
    */
-  const [quotes, setQuotes] = useState<QuoteFeed | null>(readCachedQuotes);
+  const [quotes, setQuotes] = useState<QuoteFeed | null>(DEMO ? null : readCachedQuotes);
   const [quotesStatus, setQuotesStatus] = useState<QuotesStatus>("loading");
   const inFlight = useRef(false);
   // What the cards have registered on top of the committed ask (see
@@ -480,7 +488,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       // Kept for the next open. Written from the MERGED feed rather than the
       // round, so a snapshot holds the whole book rather than whichever slice
       // the last call happened to price.
-      writeCachedQuotes(next);
+      if (!DEMO) writeCachedQuotes(next);
       return next;
     });
   }, []);
@@ -504,18 +512,12 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     // A slow retry must not make cached prices appear healthy again.
     setQuotesStatus((previous) => previous === "unavailable" ? previous : "loading");
     try {
-      const feed = await fetchQuotes(symbols, { refresh, priority: PRIORITY_SYMBOLS });
+      const feed = DEMO ? mockQuoteFeed(BOOK_POSITIONS, symbols) : await fetchQuotes(symbols, { refresh, priority: PRIORITY_SYMBOLS });
       // THE FILL POLL RUNS ON `pending`, NEVER ON `missing`. A deferred symbol
       // is answered in seconds; one the upstream cannot price never is, so
       // polling on it held this book at a four-second cadence for the life of
       // the tab while nothing could change.
-      // DEMO FALLBACK: with no price token configured the proxy answers
-      // NOT_CONFIGURED and `feed` is null. Rather than leave the movers card
-      // empty, synthesise a feed from each holding's own statement mark plus a
-      // small daily wiggle. A real token makes fetchQuotes succeed, so this
-      // branch is never taken once live prices are configured.
-      const effective = feed ?? (lastQuoteFailure()?.failureCode === "NOT_CONFIGURED" ? mockQuoteFeed(BOOK_POSITIONS, symbols) : null);
-      if (effective && retainQuotes(effective)) { mergeFeed(effective); setQuotesStatus("live"); return effective.pending.length; }
+      if (feed && retainQuotes(feed)) { mergeFeed(feed); setQuotesStatus("live"); return feed.pending.length; }
       setQuotes((previous) => retainQuotes(previous));
       setQuotesStatus("unavailable");
       return -1;

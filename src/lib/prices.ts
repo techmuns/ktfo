@@ -1,3 +1,7 @@
+import { DEMO, BOOK_POSITIONS } from "@/data/book";
+import { demoPrices } from "@/data/demoMarkets";
+import { BENCHMARKS } from "./benchmarks";
+import { mockQuoteFeed, quoteSymbolFor } from "./quotes";
 // Client for `/api/prices` — one security's full daily close history plus the
 // spec's returns table, computed at the edge from the same `computeReturns` the
 // macro harvester uses.
@@ -63,6 +67,16 @@ export function fetchPriceHistory(symbol: string): Promise<PriceResult> {
 }
 
 async function loadPriceHistory(symbol: string): Promise<PriceResult> {
+  if (DEMO) {
+    const bench = BENCHMARKS.find(b => b.symbol === symbol);
+    if (bench) return demoPrices(symbol, bench.name);
+    const ticker = symbol.replace(/\.NS$/, "");
+    const held = BOOK_POSITIONS.find(p => quoteSymbolFor(p) === ticker);
+    if (held) {
+      const quote = mockQuoteFeed([held], [ticker]).quotes[ticker];
+      return demoPrices(symbol, held.security, quote?.price ?? held.currentPrice, quote?.prevClose);
+    }
+  }
   try {
     const r = await fetch(`/api/prices?symbol=${encodeURIComponent(symbol)}`);
     if (!r.ok) return { ok: false, reason: `http_${r.status}`, symbol };

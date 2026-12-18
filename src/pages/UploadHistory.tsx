@@ -13,7 +13,7 @@ import { useTableView, sortRows } from "@/lib/tableView";
 
 /** The columns, in the order this table's rows write their cells. */
 const HISTORY_COLS = ["asOf", "nav", "change", "flowIn", "marked"] as const;
-import { BOOK_NAV_COVERAGE } from "@/data/glowData";
+import { BOOK_NAV_COVERAGE } from "@/data/book";
 import { wholeFamilyOnly } from "@/lib/memberScope";
 
 export function UploadHistory() {

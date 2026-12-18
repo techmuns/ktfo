@@ -25,7 +25,7 @@ import { isinAbsentWords } from "@/lib/schemeMatch";
 import { AbsentValue, AbsentCell, AbsentSection } from "@/components/Absent";
 import { depositoryUnitsGist, describeDepositoryUnits, fundNavFor, isArbitrageFund } from "@/lib/fundNavs";
 import { carriedCostOf, carriedCostNote, grossPaidOf, grossPaidNote } from "@/lib/tranches";
-import { BOOK_POSITION_TRANCHES } from "@/data/glowData";
+import { BOOK_POSITION_TRANCHES } from "@/data/book";
 import type { Position } from "@/lib/types";
 
 import { loadStockLedger, type StockLedger } from "@/lib/ledger";

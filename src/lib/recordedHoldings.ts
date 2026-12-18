@@ -20,7 +20,7 @@
  *   4. otherwise its own key.
  * Joined by identifier only, never by a name.
  */
-import { BOOK_POSITIONS, BOOK_UNVALUED_HOLDINGS } from "../data/glowData";
+import { BOOK_POSITIONS, BOOK_UNVALUED_HOLDINGS } from "../data/book";
 import { bookKeyForShare } from "./depositoryShares";
 import { securityLabel } from "./securityLabel";
 import type { Position, UnvaluedStatementHolding } from "./types";

@@ -76,7 +76,7 @@
 // prices it. Their kind is `last-movement`, because the statement DID print a
 // price against them and a page must say what that price was rather than that
 // there was none. The movement's price is never the price a row is valued at.
-import { BOOK_ACCOUNTS, BOOK_POSITIONS, BOOK_SHARE_MOVEMENTS, BOOK_UNVALUED_HOLDINGS } from "@/data/glowData";
+import { BOOK_ACCOUNTS, BOOK_POSITIONS, BOOK_SHARE_MOVEMENTS, BOOK_UNVALUED_HOLDINGS } from "@/data/book";
 import { symbolFor, symbolForKey, type QuoteFeed } from "./quotes";
 import { applyCorporateActionQuotes, type ActionFeed } from "./corporateActions";
 import { securityLabel } from "./securityLabel";

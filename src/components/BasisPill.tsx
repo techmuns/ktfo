@@ -1,3 +1,4 @@
+import { DEMO } from "@/data/book";
 import { Pill } from "@/components/Pill";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { staleAccounts, stalenessNote } from "@/lib/accounts";
@@ -126,6 +127,7 @@ export function BasisPill({ liveText, hint, statement = false }: {
 }) {
   const { portfolio, basis, quotesStatus, quotesAsOf, livePriced, notLive, liveWithheld, unpriceable } = usePortfolio();
   if (!portfolio) return null;
+  if (DEMO) return <Pill tone="info">{statement ? "Demo statements · " + portfolio.asOf : "Simulated prices"}</Pill>;
 
   const stale = staleAccounts(portfolio);
   const staleNote = stalenessNote(portfolio);

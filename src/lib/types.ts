@@ -1172,6 +1172,7 @@ export type Portfolio = {
   // per-entity XIRR (annualized) and YTD columns, which render "—" when missing.
   entityCashFlows?: Record<string, CashFlow[]>;
   entityNavHistory?: Record<string, NavPoint[]>;
+  demoNavByAccount?: Record<string, NavPoint[]>;
   /**
    * Dated external capital flows keyed by accountId — the money-weighted-return
    * input. Built from the capital register (or the bank book where a provider

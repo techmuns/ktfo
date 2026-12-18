@@ -136,6 +136,7 @@ export function IndexStrip() {
         <span className="ml-auto shrink-0 pl-4 text-[10px] text-slate-500"
           title={`${feed.source} · ${feed.resolved} of ${feed.requested} indices resolved · fetched ${new Date(feed.fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}>
           {(() => {
+            if (feed.source === "Demo") return "NSE · demo";
             const sess = indexSession(feed);
             // "live" only where the levels are today's session; otherwise the
             // session they are from, named.

@@ -28,7 +28,7 @@ import { AbsentCell, AbsentSection, DASH } from "@/components/Absent";
 import { stockHref } from "@/lib/auditFormulas";
 import { bookDrawdown } from "@/lib/drawdown";
 import { wholeFamilyOnly } from "@/lib/memberScope";
-import { BOOK_NAV_COVERAGE } from "@/data/glowData";
+import { BOOK_NAV_COVERAGE } from "@/data/book";
 import { chartTooltipStyle, chartTooltipLabelStyle, chartTooltipItemStyle } from "@/lib/chartTheme";
 
 const GAIN = "#10b981", LOSS = "#ef4444";

@@ -1,3 +1,5 @@
+import { DEMO } from "@/data/book";
+import { auditBase } from "@/lib/readModel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { loadSheetFormats, columnDecimals, type SheetFormats } from "@/lib/sheetFormats";
@@ -72,7 +74,7 @@ function defaultDocument(m: readonly FileMeta[]): FileMeta | null {
     ?? null;
 }
 
-const BASE = import.meta.env.BASE_URL;
+
 const VISIBLE_CAP = 200;
 
 function colLabel(i: number): string {
@@ -122,7 +124,7 @@ function SourceArchive() {
     // Per-column number formats for every sheet, so the grid shows the precision
     // the workbook shows (see sheetFormats).
     loadSheetFormats().then((f) => { if (alive) setFormats(f); });
-    fetch(`${BASE}audit/manifest.json`, { cache: "no-store" })
+    fetch(`${auditBase}/manifest.json`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((m: FileMeta[]) => {
         if (!alive) return;
@@ -179,7 +181,7 @@ function SourceArchive() {
     if (cache.current[id]) { setSheet(cache.current[id]); setSheetLoading(false); return; }
     let alive = true;
     setSheetLoading(true); setSheet(null);
-    fetch(`${BASE}audit/${fileKey}/${sheetKey}.json`, { cache: "no-store" })
+    fetch(`${auditBase}/${fileKey}/${sheetKey}.json`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((s: Sheet) => { if (!alive) return; cache.current[id] = s; setSheet(s); })
       .catch(() => alive && setSheet(null))
@@ -311,8 +313,8 @@ function SourceArchive() {
 
   return (
     <div className="flex h-full flex-col">
-      <PageHeader eyebrow="Sources" title="Original statement tables"
-        subtitle="Extracted statement tables — one entry per source document, exactly as parsed."
+      <PageHeader eyebrow="Sources" title={DEMO ? "Demo statement tables" : "Original statement tables"}
+        subtitle={DEMO ? "Sample statements generated from the demo portfolio." : "Extracted statement tables — one entry per source document, exactly as parsed."}
         right={<span className="inline-flex items-center gap-1.5">
           {/* Always STATEMENT: these ARE the source tables. A live price has no
               business anywhere on this page. */}
@@ -513,8 +515,8 @@ export function DataAudit() {
       right={<BasisPill statement liveText="Consolidated statement data" hint="The consolidated sheet uses the canonical statement and review book, with each account's own date. Live quotes do not change the audit record." />} />
     <ConsolidatedSheet onSources={() => setSourcesOpen(true)} onLoaded={setSourceCount} />
     <details ref={sourcesRef} open={sourcesOpen} onToggle={e => setSourcesOpen(e.currentTarget.open)} className="mt-8 border-t border-ink-700 pt-4" data-audit-sources="footnote" data-xa="audit-sources" data-open={String(sourcesOpen)}>
-      <summary className="cursor-pointer text-sm font-medium text-slate-400">Sources{sourceCount != null ? ` · ${sourceCount} original documents` : ""}</summary>
-      <p data-prose-ok="source footnote requested by the customer" className="my-3 text-xs text-slate-500">Original extracted tables support the consolidated sheet above. Open a document to inspect its statement rows.</p>
+      <summary className="cursor-pointer text-sm font-medium text-slate-400">Sources{sourceCount != null ? ` · ${sourceCount} ${DEMO ? "sample" : "original"} documents` : ""}</summary>
+      <p data-prose-ok="source footnote requested by the customer" className="my-3 text-xs text-slate-500">{DEMO ? "The demo statements below support the consolidated sheet." : "Original extracted tables support the consolidated sheet above."} Open a document to inspect its statement rows.</p>
       {sourcesOpen && <SourceArchive />}
     </details>
   </div>;

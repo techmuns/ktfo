@@ -17,7 +17,7 @@
 // So no value and no quantity of its own crosses over; `REVIEW_GAPS` carries a
 // name, a custodian and two sentences, and its generator throws rather than
 // emit a number.
-import { BOOK_POSITIONS, BOOK_SHARE_MOVEMENTS, BOOK_UNVALUED_HOLDINGS } from "@/data/glowData";
+import { BOOK_POSITIONS, BOOK_SHARE_MOVEMENTS, BOOK_UNVALUED_HOLDINGS } from "@/data/book";
 import { securityKeyOf } from "@/lib/securityKey";
 import { schemeNameFor } from "@/lib/schemeLabel";
 import { fundNavFor } from "@/lib/fundNavs";

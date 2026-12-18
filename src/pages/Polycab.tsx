@@ -11,7 +11,7 @@ import { OutOfScope } from "@/components/MemberScopeSelect";
 import { inScopeAccount } from "@/lib/memberScope";
 import { fmtCurrency, fmtNum, fmtDate, fmtPct, displaySecurity, changeColor } from "@/lib/format";
 import { sumOrNull } from "@/lib/analytics";
-import { BOOK_POLYCAB, BOOK_ACCOUNTS } from "@/data/glowData";
+import { BOOK_POLYCAB, BOOK_ACCOUNTS } from "@/data/book";
 import {
   usePolycabLive, markedValue, sourcesFor, statementDates, balanceReportedOn, daysBetween,
   paymentDateWhy, witnessCounts, holdingWhy, pledgeWhy, POLYCAB_SOURCES, type StatementBalance,

@@ -1,3 +1,4 @@
+import { DEMO } from "@/data/book";
 import { Sun, Moon, RefreshCw, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePortfolio, SUPPORTED_DISPLAY_CURRENCIES, type DisplayCurrency } from "@/context/PortfolioContext";
@@ -196,7 +197,7 @@ export function TopBar() {
         <SmartSearch />
       </div>
       <div className="ml-auto flex items-center gap-3">
-        <div className="hidden items-center gap-2 text-xs lg:flex"><QuoteStatus /></div>
+        {DEMO ? <span className="whitespace-nowrap rounded-md border border-champagne-500/50 bg-champagne-500/10 px-2 py-1 text-xs font-semibold text-champagne-400" title="Illustrative holdings, valuations and transactions">Demo data</span> : <div className="hidden items-center gap-2 text-xs lg:flex"><QuoteStatus /></div>}
         <CurrencySwitch />
         {/* A scope with no holding draws no total: ₹0 would read as a measured
             nothing, and the page below already says why it is empty. */}

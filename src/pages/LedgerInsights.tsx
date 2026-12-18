@@ -51,7 +51,7 @@ const TABS: { key: Tab; label: string; icon: typeof TrendingUp }[] = [
   { key: "income", label: "Income & Corporate Actions", icon: Coins },
 ];
 
-const window = (from: string | null, to: string | null) =>
+const statementWindow = (from: string | null, to: string | null) =>
   from && to ? `${fmtDate(from)} → ${fmtDate(to)}` : from ? `from ${fmtDate(from)}` : to ? `to ${fmtDate(to)}` : null;
 
 export function LedgerInsights() {
@@ -135,11 +135,11 @@ export function LedgerInsights() {
               29 Aug, the two trusts' NSDL holding statements, which carry no
               trade — so "as of 29 Aug" dated a tape that ends on 13 Aug. The
               window the transaction statements cover is what dates it. */}
-          {txn && window(txn.periodFrom, txn.periodTo) ? (
+          {txn && statementWindow(txn.periodFrom, txn.periodTo) ? (
             <Pill tone="info">
               <span data-xa="ledger-window" data-from={txn.periodFrom ?? ""} data-to={txn.periodTo ?? ""}
                 title={`The window the transaction statements cover — every trade on this page falls in it. The archive's newest statement of any kind is dated ${fmtDate(txn.asOf)}, and it dates no trade.`}>
-                tape {window(txn.periodFrom, txn.periodTo)}
+                tape {statementWindow(txn.periodFrom, txn.periodTo)}
               </span>
             </Pill>
           ) : null}
@@ -211,7 +211,7 @@ function TransactionsView({ data, sales, scoped }: {
     status: (r) => (r.exited ? "Exited" : "Trimmed"),
   });
   const { fmtFromBase } = usePortfolio();
-  const win = window(data.periodFrom, data.periodTo);
+  const win = statementWindow(data.periodFrom, data.periodTo);
   /**
    * `Txn.amount` is `number | null` — a trade whose statement prints no
    * settlement, net or gross reported nothing, which is not the same as a trade

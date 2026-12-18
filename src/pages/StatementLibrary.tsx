@@ -1,3 +1,4 @@
+import { auditBase } from "@/lib/readModel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Folder, ChevronLeft, Search, ShieldAlert, ExternalLink, FileText, FileSpreadsheet, UploadCloud, Trash2, Loader2 } from "lucide-react";
@@ -14,7 +15,6 @@ import { useStatementUploads, uploadsOf, fmtSize, SWITCH_ON_STEPS, CAUSE_WORD } 
 // /audit/* in dev, preview and production. On the hosted site those requests sit
 // behind the edge password gate (functions/_middleware.js); a failed fetch shows
 // the restricted notice rather than an empty page.
-const BASE = import.meta.env.BASE_URL;
 
 /** Which open folder a reader is in lives in the address (`?provider=`), so the
  *  folder is linkable, the browser's Back button closes it, and the breadcrumb's
@@ -344,7 +344,7 @@ export function StatementLibrary() {
 
   useEffect(() => {
     let alive = true;
-    fetch(`${BASE}audit/manifest.json`, { cache: "no-store" })
+    fetch(`${auditBase}/manifest.json`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((m: ManifestEntry[]) => {
         if (!alive) return;

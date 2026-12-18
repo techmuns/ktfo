@@ -24,3 +24,4 @@ docs/page-check/
 # Prepared by build:views for this exact book revision.
 public/views/
 src/data/readModels.json
+src/data/demoMode.json

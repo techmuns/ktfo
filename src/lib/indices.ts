@@ -1,3 +1,5 @@
+import { demo } from "@/data/demoMode.json";
+import { demoIndices } from "@/data/demoMarkets";
 // Client for `/api/indices` — the live level and the day's move for the four
 // Indian equity indices the family asked to see at all times.
 //
@@ -69,6 +71,7 @@ export const NIFTY_500_LABEL = "Nifty 500";
 export const STRIP_INDEX_IDS = ["nifty-50", "nifty-500", "nifty-midcap-150", "nifty-smallcap-250"] as const;
 
 export async function fetchIndices(opts?: { refresh?: boolean }): Promise<IndexFeed | null> {
+  if (demo) return demoIndices();
   try {
     const r = await fetch(`/api/indices${opts?.refresh ? "?refresh=1" : ""}`, { cache: "no-store" });
     if (!r.ok) return null;

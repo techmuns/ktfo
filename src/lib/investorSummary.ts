@@ -43,7 +43,26 @@ export function investorPeriodStart(today: Date, period: "fytd" | "ytd"): string
  * and de-annualise it over the exact period when those requirements are met.
  */
 export function investorPeriodReturn(statement: Portfolio, today: Date, period: "fytd" | "ytd") {
+  // Demo accounts have a multi-year history. Rebase their cash flows on
+  // the prior closing NAV, leaving the normal statement coverage rules intact.
+  const demo = statement.demoNavByAccount;
+  if (demo) today = new Date((Object.values(demo)[0]?.slice(-1)[0]?.date ?? statement.asOf) + "T12:00:00");
   const start = investorPeriodStart(today, period);
+  if (demo) {
+    const prior = new Date(Date.parse(start) - 86400000).toISOString().slice(0, 10);
+    const accounts = statement.accounts.filter(a => demo[a.accountId]);
+    const records = { ...statement.accountReturnRecords };
+    for (const a of accounts) {
+      const r = records[a.accountId]?.record;
+      const nav = demo[a.accountId].find(n => n.date === prior)?.nav;
+      if (!r || nav == null) continue;
+      records[a.accountId] = { ...records[a.accountId], record: { ...r, flows: [
+        { date: start, amount: -nav, description: "Opening portfolio value · demo" },
+        ...r.flows.filter(f => f.date >= start),
+      ] } };
+    }
+    statement = { ...statement, accounts, accountReturnRecords: records };
+  }
   const now = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date)
     && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
@@ -56,7 +75,7 @@ export function investorPeriodReturn(statement: Portfolio, today: Date, period: 
     const recordCoversClose = input.capitalRecordTo != null
       && validDate(input.capitalRecordTo) && input.capitalRecordTo >= input.asOf;
     return !a.transactionsOnly && !a.partialValuation && recordCoversClose
-      && openings.length === 1 && openings[0].date === start && openings[0].amount < 0
+      && openings.length === 1 && openings[0].date === start && (openings[0].amount < 0 || (demo && openings[0].amount === 0 && flows.some(f => f.amount < 0)))
       && validDate(input.asOf) && input.asOf > start && input.asOf <= now
       && flows.every((f) => validDate(f.date) && f.date >= start && f.date <= input.asOf && Number.isFinite(f.amount));
   });

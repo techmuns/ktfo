@@ -38,7 +38,7 @@ import { capitalMovesWithCalls, capitalRollup, capitalWindow } from "@/lib/tranc
 import {
   BOOK_ACCOUNT_CASH_FLOWS, BOOK_ACCOUNT_NAV_HISTORY, BOOK_CAPITAL_FROM_INCEPTION, BOOK_CAPITAL_MOVES,
   BOOK_COMMITMENTS, BOOK_NAV_COVERAGE, BOOK_POSITION_TRANCHES, BOOK_REVIEW_FLOWS, BOOK_UNDATED_CAPITAL,
-} from "@/data/glowData";
+} from "@/data/book";
 import {
   PERIODS, RETURN_TYPES, periodStart, windowReturns, measureWindow,
   measureInception, daysBetween,

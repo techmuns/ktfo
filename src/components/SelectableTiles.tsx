@@ -104,7 +104,8 @@ export type TileMetric = {
  * "the reader picked these" and "the reader picked nothing that still exists"
  * are different facts, and only the first should ever empty a strip.
  */
-export function SelectableTiles({ metrics, defaults, storageKey, page, param = "tiles", max, variant = "stat" }: {
+export function SelectableTiles({ metrics, defaults, storageKey, page, param = "tiles", max, variant = "stat", compactAdd = false }: {
+  compactAdd?: boolean;
   metrics: readonly TileMetric[];
   /** The set shown before anybody chooses. Must all be in `metrics`. */
   defaults: readonly string[];
@@ -296,7 +297,7 @@ export function SelectableTiles({ metrics, defaults, storageKey, page, param = "
          takes the strip's next column rather than a row of its own: that page
          does not scroll (Stage 10bj), and a second row of KPI tiles would take
          its height from the panel under it. */
-      className={variant === "kpi" ? "kpi-grid grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3" : "grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-4"}
+      className={variant === "kpi" ? "kpi-grid grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3" : compactAdd ? "grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-4" : "grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-4"}
       style={variant === "kpi" ? ({ "--kpi-cols": Math.min(Math.max(ids.length + (showAdd ? 1 : 0), 1), 6) } as CSSProperties) : undefined}
       data-testid={variant === "kpi" ? "kpi-strip" : undefined}>
       {ids.map((id, i) => {
@@ -340,7 +341,7 @@ export function SelectableTiles({ metrics, defaults, storageKey, page, param = "
           </div>
         );
       })}
-      {showAdd && <AddTile spare={spare} savedWhere={savedWhere} onPick={add} />}
+      {showAdd && <AddTile compact={compactAdd} spare={spare} savedWhere={savedWhere} onPick={add} />}
     </div>
   );
 }
@@ -386,7 +387,8 @@ function useDismiss(open: boolean, box: RefObject<HTMLElement>, close: () => voi
  * on Morning CIO's six-column strip the card is narrow. Its last line says
  * where the choice is kept, as the tile picker's does.
  */
-function AddTile({ spare, onPick, savedWhere }: {
+function AddTile({ spare, onPick, savedWhere, compact }: {
+  compact: boolean;
   spare: readonly TileMetric[];
   onPick: (id: string) => void;
   /** Where the choice is kept, in words — the menu's last line. */
@@ -397,17 +399,17 @@ function AddTile({ spare, onPick, savedWhere }: {
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, box, close);
   return (
-    <div ref={box} data-tile-add-slot className="relative">
+    <div ref={box} data-tile-add-slot className={compact ? "relative col-span-full" : "relative"}>
       <button type="button" data-tile-add aria-haspopup="listbox" aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         title={`Add a tile — choose one of the ${spare.length} figure${spare.length === 1 ? "" : "s"} not on screen`}
-        className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink-600 text-slate-400 ring-focus transition-colors hover:border-champagne-500/70 hover:bg-ink-700/30 hover:text-champagne-400">
+        className={compact ? "flex items-center gap-1 rounded px-2 py-1 text-slate-400 ring-focus hover:text-champagne-400" : "flex h-full w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink-600 text-slate-400 ring-focus transition-colors hover:border-champagne-500/70 hover:bg-ink-700/30 hover:text-champagne-400"}>
         <Plus className="h-5 w-5" aria-hidden />
-        <span data-tile-add-label className="text-sm font-bold uppercase tracking-[0.14em]">Add tile</span>
+        <span data-tile-add-label className={compact ? "text-xs font-semibold" : "text-sm font-bold uppercase tracking-[0.14em]"}>Add tile</span>
       </button>
       {open && (
         <div data-tile-add-menu
-          className="absolute inset-x-0 top-0 z-40 rounded-md border border-ink-600 bg-ink-800 p-1 text-left shadow-card">
+          className="absolute inset-x-0 top-0 z-40 max-w-xs rounded-md border border-ink-600 bg-ink-800 p-1 text-left shadow-card">
           <div className="label-xs px-2 pb-1 pt-1.5">Choose what it shows</div>
           <div role="listbox" aria-label="Choose what the new tile shows" className="max-h-72 overflow-y-auto">
             {spare.map((m) => (

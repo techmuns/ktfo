@@ -2,10 +2,10 @@
 // Built with every deployment, never maintained as a second portfolio register.
 import template from "../data/consolidatedTemplate.json";
 import {
-  BOOK_ACCOUNTS, BOOK_POSITIONS, BOOK_AS_OF, BOOK_UNVALUED_HOLDINGS,
+  DEMO, BOOK_ACCOUNTS, BOOK_POSITIONS, BOOK_AS_OF, BOOK_UNVALUED_HOLDINGS,
   BOOK_COMMITMENTS, BOOK_CAPITAL_MOVES, BOOK_POSITION_TRANCHES,
   BOOK_CAPITAL_FROM_INCEPTION, BOOK_REVIEW_FLOWS, BOOK_REVIEW_WRITTEN_OFF,
-} from "../data/glowData";
+} from "../data/book";
 import { dedupedPositions, holdingBucket, bucketLabel, isMandateHeld } from "./analytics";
 import { basketKeyOf, familyClassKeyOf, BASKET_ORDER, FAMILY_CLASS_ORDER } from "./familyTaxonomy";
 import { ownerDisplayName, ownerById } from "./owners";
@@ -385,12 +385,12 @@ export function buildConsolidatedSheet(docs: ArchiveDoc[], input: { accounts: Ac
     { setting: "Valuation date", value: asOf, notes: "Newest book date. Each account retains its own statement date; this is a blend of dates." },
     { setting: "Previous valuation date", value: null, notes: "No complete common-date opening holding snapshot." },
     { setting: "Show figures in", value: "₹ Crore", notes: "Summary views in crore; registers in full INR." },
-    { setting: "Sources", value: docs.length, notes: "Authoritative book and reconciled ledger from the complete wired archive. Original tables are in Sources below." },
+    { setting: "Sources", value: docs.length, notes: DEMO ? "Synthetic demo statements. All holdings and cash flows are illustrative." : "Authoritative book and reconciled ledger from the complete wired archive. Original tables are in Sources below." },
     { setting: "Refresh", value: "Automatic with every dashboard build", notes: "Newly wired statements regenerate the same consolidated projection. Reopen the dashboard after a deployment to load the new revision." },
     ...tabNames.filter(n => n !== "Start Here").map(setting => ({ setting, value: "Open sheet", notes: "Linked summary, register or supporting detail." })),
     ...docs.map(d => ({ setting: `Source · ${d.provider} ${d.accountNo ?? ""}`, value: d.docKey,
       notes: `${d.reportType} · ${d.asOf ?? "undated"} · ${d.sourcePath}`, _source: d.docKey })),
-  ], "Kapil Trust consolidated data in the supplied 17-tab format. No fictional demo data is carried over. Summary and register links open the relevant detail sheet.",
+  ], DEMO ? "Kapil Trust demo portfolio. All figures are illustrative. Open a sheet below for details." : "Kapil Trust consolidated data in the supplied 17-tab format. Summary and register links open the relevant detail sheet.",
     r => ({ setting: r._source ? { file: String(r._source) } : r.setting === "Sources" ? { file: "" } : { sheet: tabNames.includes(String(r.setting)) ? String(r.setting) : "Start Here" },
       value: r._source ? { file: String(r._source) } : { sheet: tabNames.includes(String(r.setting)) ? String(r.setting) : "Start Here" } }));
   return { client: "Kapil Trust", asOf, totalValue, documents: docs.length, tabs: tabNames.map(n => tabs.get(n)!) };

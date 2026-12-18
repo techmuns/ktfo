@@ -3,12 +3,13 @@ import { readFileSync } from "node:fs";
 import ExcelJS from "exceljs";
 import { buildConsolidatedSheet, type ConsolidatedBook } from "../consolidatedSheet";
 import { createConsolidatedWorkbook, consolidatedExcelTarget } from "../exportConsolidatedExcel";
-import { BOOK_ACCOUNTS, BOOK_POSITIONS, BOOK_AS_OF, BOOK_SUMMARY } from "../../data/glowData";
+import { BOOK_ACCOUNTS, BOOK_POSITIONS, BOOK_AS_OF, BOOK_SUMMARY } from "../../data/book";
 import { deriveTransactions, deriveRealisedLots, type ArchiveDoc } from "../ledgerModel";
 import revision from "../../data/readModels.json";
 
-const manifest = JSON.parse(readFileSync("public/audit/manifest.json", "utf8"));
-const docs: ArchiveDoc[] = manifest.map((d: { docKey: string }) => JSON.parse(readFileSync(`public/audit/${d.docKey}/document.json`, "utf8")));
+const archive = revision.demo ? `public/views/${revision.revision}/audit` : "public/audit";
+const manifest = JSON.parse(readFileSync(`${archive}/manifest.json`, "utf8"));
+const docs: ArchiveDoc[] = manifest.map((d: { docKey: string }) => JSON.parse(readFileSync(`${archive}/${d.docKey}/document.json`, "utf8")));
 const book = buildConsolidatedSheet(docs);
 assert.deepEqual(JSON.parse(readFileSync(`public/views/${revision.revision}/consolidated/book.json`, "utf8")), JSON.parse(JSON.stringify(book)), "build output is the complete deterministic projection");
 const sheet = (name: string, b = book) => b.tabs.find(t => t.name === name)!;
